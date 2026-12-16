@@ -46,9 +46,9 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Domainr.Client" Version="11.0.678" />
+        <PackageReference Include="Soenneker.Domainr.Client" Version="11.0.679" />
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Soenneker.Extensions.Object" Version="11.0.4517" />
+        <PackageReference Include="Soenneker.Extensions.Object" Version="11.0.4521" />
     </ItemGroup>
 </Project>
