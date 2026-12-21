@@ -78,6 +78,28 @@ public class DomainrUtilTests : HostedUnitTest
         await act.Should().ThrowAsync<HttpRequestException>();
     }
 
+    [Test]
+    public async Task Query_values_preserve_escaping_order_and_empty_fields(CancellationToken cancellationToken)
+    {
+        Uri? uri = null;
+        using var client = new HttpClient(new StubHandler(request =>
+        {
+            uri = request.RequestUri;
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{}", Encoding.UTF8, "application/json") };
+        })) { BaseAddress = new Uri("https://example.test/v2/") };
+        var util = new DomainrUtil(new StubClientUtil(client));
+
+        await util.Search(new DomainrSearchRequest { Query = "a+b & é", Location = "", Defaults = "com,net", Keywords = "x/y" }, cancellationToken);
+        uri!.Query.Should().Be("?query=a%2Bb%20%26%20%C3%A9&location=&defaults=com%2Cnet&keywords=x%2Fy");
+
+        await util.Register(new RegisterRequest { Domain = "a.test", Registrar = "a?b#c" }, cancellationToken);
+        uri!.Query.Should().Be("?domain=a.test&registrar=a%3Fb%23c");
+
+        string longQuery = new string('a', 600) + "&";
+        await util.Search(new DomainrSearchRequest { Query = longQuery }, cancellationToken);
+        uri!.Query.Should().Be("?query=" + Uri.EscapeDataString(longQuery));
+    }
+
     private sealed class StubClientUtil(HttpClient client) : IDomainrClientUtil
     {
         public ValueTask<HttpClient> Get(CancellationToken cancellationToken = default) => new(client);
